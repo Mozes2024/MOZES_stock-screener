@@ -1,12 +1,12 @@
 {
-  "scan_date": "2026-11-27",
-  "generated": "2026-11-27 11:17:37",
+  "scan_date": "2026-11-30",
+  "generated": "2026-11-30 11:17:35",
   "market_regime": "TRANSITIONAL / Uncertain",
-  "total_analyzed": 1440,
+  "total_analyzed": 1439,
   "total_processed": 3735,
-  "phase2_pct": 24.3,
-  "buy_signals_count": 301,
-  "sell_signals_count": 356,
+  "phase2_pct": 26.1,
+  "buy_signals_count": 324,
+  "sell_signals_count": 331,
   "processing_time_minutes": 31.1,
   "note": "Full data available in latest_structured_scan.pkl"
 }
