@@ -5718,5 +5718,25 @@
   "MWH": {
     "last_updated": "2026-11-30T11:05:09.257846",
     "in_earnings_season": false
+  },
+  "AKTS": {
+    "last_updated": "2026-12-01T00:09:59.531150",
+    "in_earnings_season": false
+  },
+  "IMNM": {
+    "last_updated": "2026-12-01T00:23:05.647623",
+    "in_earnings_season": false
+  },
+  "RNG": {
+    "last_updated": "2026-12-01T00:32:46.065510",
+    "in_earnings_season": false
+  },
+  "SYM": {
+    "last_updated": "2026-12-01T00:35:40.028813",
+    "in_earnings_season": false
+  },
+  "TBI": {
+    "last_updated": "2026-12-01T00:35:48.072877",
+    "in_earnings_season": false
   }
 }
