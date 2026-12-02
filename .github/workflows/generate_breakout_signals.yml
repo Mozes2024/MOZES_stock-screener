@@ -64,7 +64,7 @@ jobs:
           SCREEN_JOB_CONCLUSION=$(gh api \
             "repos/$REPO/actions/runs/$SOURCE_RUN_ID/jobs" \
             --jq '.jobs[] | select(.name == "Canonical stock screening") | .conclusion')
-          if [ "$SCREEN_JOB_CONCLUSION" = "success" ]; then
+          if [ "$SCREEN_JOB_CONCLUSION" = "success" ] || [ "$SCREEN_JOB_CONCLUSION" = "skipped" ]; then
             echo "screening_completed=true" >> "$GITHUB_OUTPUT"
           else
             echo "screening_completed=false" >> "$GITHUB_OUTPUT"
@@ -173,7 +173,7 @@ jobs:
           fi
 
       - name: Upload artifact
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: breakout-signals-${{ steps.date.outputs.date }}
