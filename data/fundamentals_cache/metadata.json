@@ -5738,5 +5738,45 @@
   "TBI": {
     "last_updated": "2026-12-01T00:35:48.072877",
     "in_earnings_season": false
+  },
+  "ABSI": {
+    "last_updated": "2026-12-02T09:07:45.325475",
+    "in_earnings_season": false
+  },
+  "AKAM": {
+    "last_updated": "2026-12-02T09:08:42.303287",
+    "in_earnings_season": false
+  },
+  "BB": {
+    "last_updated": "2026-12-02T09:10:46.178903",
+    "in_earnings_season": false
+  },
+  "BDC": {
+    "last_updated": "2026-12-02T09:11:03.357585",
+    "in_earnings_season": false
+  },
+  "FENC": {
+    "last_updated": "2026-12-02T09:18:04.594449",
+    "in_earnings_season": false
+  },
+  "NN": {
+    "last_updated": "2026-12-02T09:26:58.804033",
+    "in_earnings_season": false
+  },
+  "NRG": {
+    "last_updated": "2026-12-02T09:27:09.599134",
+    "in_earnings_season": false
+  },
+  "NWAX": {
+    "last_updated": "2026-12-02T09:27:31.489998",
+    "in_earnings_season": false
+  },
+  "OFG": {
+    "last_updated": "2026-12-02T09:27:51.479577",
+    "in_earnings_season": false
+  },
+  "POWL": {
+    "last_updated": "2026-12-02T09:29:44.438381",
+    "in_earnings_season": false
   }
 }
