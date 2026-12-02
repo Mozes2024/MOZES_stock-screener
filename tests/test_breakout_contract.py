@@ -1,7 +1,9 @@
-"""Offline contract tests; never run the exporter CLI (which can start a scan)."""
+"""Offline contract tests; CLI tests stub all market data access."""
 
 import json
 import os
+import pickle
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -111,6 +113,43 @@ def test_stale_cache_is_not_deserialized(tmp_path, monkeypatch, frozen_clock):
 
     monkeypatch.setattr(exporter.pickle, "load", unexpected_load)
     assert exporter.load_structured_scan() is None
+
+
+@pytest.mark.parametrize("hours_ago,accepted", [(2, True), (5, True), (7, False), (-1, False), (None, False)])
+def test_checkout_mtime_does_not_override_generation_age(tmp_path, monkeypatch, frozen_clock, hours_ago, accepted):
+    cache = tmp_path / "scan.pkl"
+    payload = {"generated": (frozen_clock - timedelta(hours=hours_ago)).strftime("%Y-%m-%d %H:%M:%S")} if hours_ago is not None else {}
+    cache.write_bytes(pickle.dumps(payload))
+    checkout = frozen_clock.timestamp()
+    os.utime(cache, (checkout, checkout))
+    monkeypatch.setattr(exporter, "STRUCTURED_SCAN_PATH", cache)
+    assert (exporter.load_structured_scan(max_age_hours=5) is not None) is accepted
+
+
+@pytest.mark.parametrize("fallback_succeeds", [True, False])
+def test_stale_cache_falls_back_without_republishing_old_feed(tmp_path, monkeypatch, frozen_clock, fallback_succeeds):
+    cache = tmp_path / "scan.pkl"
+    cache.write_bytes(pickle.dumps({"generated": (frozen_clock - timedelta(hours=7)).strftime("%Y-%m-%d %H:%M:%S")}))
+    checkout = frozen_clock.timestamp()
+    os.utime(cache, (checkout, checkout))
+    output = tmp_path / "feed.json"
+    old_feed = b'{"scan_date":"2026-10-22","top_signals_count":1}'
+    output.write_bytes(old_feed)
+    monkeypatch.setattr(exporter, "STRUCTURED_SCAN_PATH", cache)
+    monkeypatch.setattr(sys, "argv", ["exporter", "--output", str(output), "--max-age", "6"])
+    monkeypatch.setattr(exporter, "run_from_pickle", lambda *args: pytest.fail("Published stale structured data"))
+
+    def fallback(args):
+        return fallback_succeeds and _write_output(Path(args.output), [raw_signal()], "RISK-ON", {})
+
+    monkeypatch.setattr(exporter, "run_full_scan", fallback)
+    with pytest.raises(SystemExit) as status:
+        exporter.main()
+    assert status.value.code == (0 if fallback_succeeds else 1)
+    if fallback_succeeds:
+        assert json.loads(output.read_bytes())["scan_date"] == "2026-10-23"
+    else:
+        assert output.read_bytes() == old_feed
 
 
 @pytest.mark.parametrize("vcp,confirmed", [

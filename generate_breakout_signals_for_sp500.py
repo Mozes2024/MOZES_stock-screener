@@ -9,7 +9,8 @@ NEW ARCHITECTURE (v2):
 
 FALLBACK:
   If the pickle is missing or stale (>6 hours old), the script falls back
-  to running a full scan (the old behaviour) so the pipeline never breaks.
+  to running a full scan. If no new feed is produced, the command fails without
+  replacing the last good feed.
 
 Usage:
     python generate_breakout_signals_for_sp500.py                   # read from daily scan
@@ -126,10 +127,12 @@ def load_structured_scan(max_age_hours: float = 6.0) -> dict | None:
         logger.warning(f"Structured scan not found: {STRUCTURED_SCAN_PATH}")
         return None
 
-    # Check freshness
+    # Reject old local caches before loading them. Git checkout can refresh mtime.
+    now = datetime.now(timezone.utc)
+    max_age = timedelta(hours=max_age_hours)
     mtime = datetime.fromtimestamp(STRUCTURED_SCAN_PATH.stat().st_mtime, tz=timezone.utc)
-    age = datetime.now(timezone.utc) - mtime
-    if age > timedelta(hours=max_age_hours):
+    age = now - mtime
+    if age > max_age:
         logger.warning(
             f"Structured scan is {age.total_seconds()/3600:.1f}h old "
             f"(max {max_age_hours}h) — considered stale"
@@ -139,6 +142,11 @@ def load_structured_scan(max_age_hours: float = 6.0) -> dict | None:
     try:
         with open(STRUCTURED_SCAN_PATH, "rb") as f:
             data = pickle.load(f)
+        generated = datetime.strptime(data["generated"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        age = now - generated
+        if not timedelta(0) <= age <= max_age:
+            logger.warning("Structured scan generation time is outside the accepted age window: %s", generated)
+            return None
         logger.info(
             f"Loaded structured scan: {data.get('scan_date', '?')} | "
             f"{data.get('results', {}).get('total_analyzed', 0)} stocks analyzed | "
@@ -349,7 +357,6 @@ def main():
                 f"Keeping existing {args.output} "
                 f"({existing['top_signals_count']} signals from {existing.get('scan_date', '?')})"
             )
-            sys.exit(0)
 
     sys.exit(0 if success else 1)
 
