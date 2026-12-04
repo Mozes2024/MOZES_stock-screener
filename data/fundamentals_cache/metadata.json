@@ -5806,5 +5806,41 @@
   "RIOT": {
     "last_updated": "2026-12-03T11:10:05.827791",
     "in_earnings_season": false
+  },
+  "AMSC": {
+    "last_updated": "2026-12-04T10:48:07.962491",
+    "in_earnings_season": false
+  },
+  "BWXT": {
+    "last_updated": "2026-12-04T10:51:21.205752",
+    "in_earnings_season": false
+  },
+  "INFQ": {
+    "last_updated": "2026-12-04T11:00:50.756009",
+    "in_earnings_season": false
+  },
+  "IONQ": {
+    "last_updated": "2026-12-04T11:01:05.314546",
+    "in_earnings_season": false
+  },
+  "IPGP": {
+    "last_updated": "2026-12-04T11:01:08.788032",
+    "in_earnings_season": false
+  },
+  "MDGL": {
+    "last_updated": "2026-12-04T11:04:00.780137",
+    "in_earnings_season": false
+  },
+  "MKSI": {
+    "last_updated": "2026-12-04T11:04:24.037600",
+    "in_earnings_season": false
+  },
+  "MOD": {
+    "last_updated": "2026-12-04T11:04:36.986365",
+    "in_earnings_season": false
+  },
+  "MRTN": {
+    "last_updated": "2026-12-04T11:04:49.875835",
+    "in_earnings_season": false
   }
 }
