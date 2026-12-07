@@ -182,7 +182,7 @@ def test_raw_source_scale_survives_json(tmp_path, score):
     assert feed["top_signals"][0]["breakout_score"] == score
 
 
-def scored_signal(vcp):
+def scored_signal(vcp, fundamentals=None):
     close = pd.Series(np.linspace(50, 100, 260), index=pd.bdate_range("2025-01-01", periods=260))
     prices = pd.DataFrame({"Close": close, "Open": close, "High": close * 1.01,
                            "Low": close * 0.99, "Volume": 1_000_000})
@@ -191,7 +191,7 @@ def scored_signal(vcp):
         "slope_50": 0.08, "slope_200": 0.05,
         "distance_from_50sma": 5, "distance_from_200sma": 25,
         "week_52_high": 101, "week_52_low": 49,
-    }, close, vcp_data=vcp)
+    }, close, fundamentals=fundamentals, vcp_data=vcp)
 
 
 @pytest.mark.parametrize("confirmed,quality,bonus", [(True, 85, 5), (True, 65, 3), (True, 55, 1), (False, 28.3, 0), (False, 75, 0)])
@@ -205,3 +205,58 @@ def test_engine_preserves_confirmation_without_changing_scores(confirmed, qualit
     for field in ("stop_loss", "entry_quality", "risk_reward_ratio", "phase"):
         assert result[field] == baseline[field]
     assert build_signal_entry(1, result)["vcp_confirmed"] is confirmed
+
+def _fundamentals(quarters, *, revenue_yoy=None, eps_yoy=20):
+    return {
+        "quarterly_revenue": dict(zip(("2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31"), quarters)),
+        "revenue_yoy_change": revenue_yoy,
+        "eps_yoy_change": eps_yoy,
+        "inventory_qoq_change": 0,
+    }
+
+
+@pytest.mark.parametrize("missing", [float("nan"), float("inf"), float("-inf"), None, pd.NA])
+@pytest.mark.parametrize("yoy", [None, 12])
+def test_missing_latest_revenue_uses_only_finite_yoy(missing, yoy):
+    result = scored_signal(None, _fundamentals([100, 96, 94, missing], revenue_yoy=yoy))
+    baseline = scored_signal(None, _fundamentals([]))
+    points = 0 if yoy is None else 9
+    assert result["details"]["fundamental_score"] == baseline["details"]["fundamental_score"] + points
+    assert result["score"] == pytest.approx(baseline["score"] + points)
+    feed_reasons = build_signal_entry(1, result)["reasons"]
+    assert any(("Revenue data unavailable" if yoy is None else "Revenue: 12% YoY") in reason
+               for reason in feed_reasons)
+    assert not any("nan%" in reason or "inf%" in reason for reason in result["reasons"])
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), pd.NA])
+def test_nonfinite_yoy_revenue_and_eps_follow_existing_missing_data_behavior(bad):
+    result = scored_signal(None, _fundamentals([], revenue_yoy=bad, eps_yoy=bad))
+    baseline = scored_signal(None, _fundamentals([], eps_yoy=None))
+    assert result["details"]["fundamental_score"] == baseline["details"]["fundamental_score"]
+    assert result["score"] == baseline["score"]
+    assert result["reasons"] == baseline["reasons"]
+
+
+@pytest.mark.parametrize("quarters,revenue_points,reason", [
+    ([100, 110, 121, 133.1], 15, "3Q avg 10.0%"),
+    ([100, 105, 110.25, 115.7625], 7.5, "3Q avg 5.0%"),
+    ([100, 100, 100, 97], -15, "Recent decline -3.0%"),
+    ([0, 100, 100, 100], 0, "3Q avg 0.0%"),
+])
+def test_finite_revenue_preserves_points_reasons_and_zero_denominator(quarters, revenue_points, reason):
+    result = scored_signal(None, _fundamentals(quarters, revenue_yoy=100))
+    baseline = scored_signal(None, _fundamentals([]))
+    assert result["details"]["fundamental_score"] == pytest.approx(
+        baseline["details"]["fundamental_score"] + revenue_points
+    )
+    assert result["score"] == pytest.approx(baseline["score"] + revenue_points)
+    assert any(reason in text for text in result["reasons"])
+
+
+def test_older_missing_quarter_does_not_hide_a_verified_latest_decline():
+    result = scored_signal(None, _fundamentals([100, None, 100, 97], revenue_yoy=12))
+    baseline = scored_signal(None, _fundamentals([]))
+    assert result["details"]["fundamental_score"] == baseline["details"]["fundamental_score"] + 9 - 15
+    assert any("Recent decline -3.0%" in text for text in result["reasons"])
+    assert any("12% YoY" in text for text in result["reasons"])
