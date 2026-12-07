@@ -5,6 +5,7 @@ and technical/fundamental confluence.
 """
 
 import logging
+from numbers import Real
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -24,6 +25,19 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+
+def _is_finite_number(value) -> bool:
+    return isinstance(value, Real) and bool(np.isfinite(value))
+
+
+def _revenue_growth(newer, older):
+    """Return the QoQ percentage, or None when the change cannot be measured."""
+    if not (_is_finite_number(newer) and _is_finite_number(older)):
+        return None
+    # Preserve the existing scoring convention for a finite zero denominator.
+    change = ((newer - older) / older * 100) if older != 0 else 0
+    return change if _is_finite_number(change) else None
 
 
 def calculate_stop_loss(
@@ -255,64 +269,53 @@ def score_buy_signal(
 
         # Get quarterly revenue data for trend analysis
         quarterly_revenue = fundamentals.get('quarterly_revenue', {})
-        revenue_qoq = fundamentals.get('revenue_qoq_change')  # None or float
-        revenue_yoy = fundamentals.get('revenue_yoy_change')  # None or float
-        eps_yoy = fundamentals.get('eps_yoy_change')  # None or float
+        revenue_yoy = fundamentals.get('revenue_yoy_change')
+        eps_yoy = fundamentals.get('eps_yoy_change')
 
-        # Calculate 3-quarter revenue trend using LINEAR SCORING
         revenue_trend_score = 0
-
+        q1_growth = None
+        avg_qoq_growth = None
         if quarterly_revenue and len(quarterly_revenue) >= 4:
-            # Get last 4 quarters of revenue (sorted by date)
-            import pandas as pd
+            # Keep chronological quarters intact: do not bridge missing quarters.
             rev_series = pd.Series(quarterly_revenue).sort_index()
+            q1_growth = _revenue_growth(rev_series.iloc[-1], rev_series.iloc[-2])
+            q2_growth = _revenue_growth(rev_series.iloc[-2], rev_series.iloc[-3])
+            q3_growth = _revenue_growth(rev_series.iloc[-3], rev_series.iloc[-4])
+            if all(growth is not None for growth in (q1_growth, q2_growth, q3_growth)):
+                average = (q1_growth + q2_growth + q3_growth) / 3.0
+                if _is_finite_number(average):
+                    avg_qoq_growth = average
 
-            if len(rev_series) >= 4:
-                # Calculate QoQ changes for last 3 quarters
-                q1_growth = ((rev_series.iloc[-1] - rev_series.iloc[-2]) / rev_series.iloc[-2] * 100) if rev_series.iloc[-2] != 0 else 0
-                q2_growth = ((rev_series.iloc[-2] - rev_series.iloc[-3]) / rev_series.iloc[-3] * 100) if rev_series.iloc[-3] != 0 else 0
-                q3_growth = ((rev_series.iloc[-3] - rev_series.iloc[-4]) / rev_series.iloc[-4] * 100) if rev_series.iloc[-4] != 0 else 0
+        if avg_qoq_growth is not None:
+            # 0% growth gets 0 points; 10% reaches the 15-point cap.
+            if avg_qoq_growth > 0:
+                revenue_trend_score = min(15, (avg_qoq_growth / 10.0) * 15)
 
-                # Calculate average QoQ growth across 3 quarters
-                avg_qoq_growth = (q1_growth + q2_growth + q3_growth) / 3.0
-
-                # LINEAR SCALE: Map avg QoQ growth to 0-15 points
-                # 0% or negative → 0 pts (no growth = no points)
-                # +5% avg → 7.5 pts (your minimum threshold for good)
-                # +10% avg → 15 pts (excellent - capped at max)
-                # Formula: (avg_qoq / 10) * 15, capped at 0-15
-                # Only positive growth gets points
-                if avg_qoq_growth <= 0:
-                    revenue_trend_score = 0
-                else:
-                    revenue_trend_score = min(15, (avg_qoq_growth / 10.0) * 15)
-
-                # Add strong penalty if latest quarter is declining >2%
-                if q1_growth < -2:
-                    fundamental_score -= 15  # Penalty for recent decline
-                    reasons.append(f'🔴 Revenue: Recent decline {q1_growth:.1f}% QoQ (3Q avg: {avg_qoq_growth:.1f}%, PENALTY)')
-                # Color-code based on average and show progression
-                elif avg_qoq_growth >= 5:
-                    reasons.append(f'🟢 Revenue: 3Q avg {avg_qoq_growth:.1f}% QoQ ({q3_growth:.1f}% → {q2_growth:.1f}% → {q1_growth:.1f}%)')
-                elif avg_qoq_growth >= 0:
-                    reasons.append(f'🟡 Revenue: 3Q avg {avg_qoq_growth:.1f}% QoQ ({q3_growth:.1f}% → {q2_growth:.1f}% → {q1_growth:.1f}%)')
-                else:
-                    reasons.append(f'🔴 Revenue: 3Q avg {avg_qoq_growth:.1f}% QoQ ({q3_growth:.1f}% → {q2_growth:.1f}% → {q1_growth:.1f}%)')
+            if q1_growth < -2:
+                fundamental_score -= 15
+                reasons.append(f'🔴 Revenue: Recent decline {q1_growth:.1f}% QoQ (3Q avg: {avg_qoq_growth:.1f}%, PENALTY)')
+            else:
+                marker = '🟢' if avg_qoq_growth >= 5 else '🟡' if avg_qoq_growth >= 0 else '🔴'
+                reasons.append(
+                    f'{marker} Revenue: 3Q avg {avg_qoq_growth:.1f}% QoQ '
+                    f'({q3_growth:.1f}% → {q2_growth:.1f}% → {q1_growth:.1f}%)'
+                )
         else:
-            # No quarterly data - use YoY if available
-            if revenue_yoy is not None and revenue_yoy != 0:
-                # Same logic: 0% or negative = 0 pts, +20% YoY = 15 pts (max)
-                if revenue_yoy <= 0:
-                    revenue_trend_score = 0
+            # An independently valid latest decline still warrants the penalty.
+            if q1_growth is not None and q1_growth < -2:
+                fundamental_score -= 15
+                reasons.append(f'🔴 Revenue: Recent decline {q1_growth:.1f}% QoQ (PENALTY)')
+
+            # Do not award an invalid QoQ average points. Keep the existing
+            # YoY fallback, but only if that independent value is finite.
+            if _is_finite_number(revenue_yoy) and revenue_yoy != 0:
+                if revenue_yoy < 0:
                     reasons.append(f'🔴 Revenue: {revenue_yoy:.0f}% YoY declining (no QoQ data)')
                 else:
                     revenue_trend_score = min(15, (revenue_yoy / 20.0) * 15)
-                    if revenue_yoy >= 10:
-                        reasons.append(f'🟢 Revenue: {revenue_yoy:.0f}% YoY (no QoQ data)')
-                    else:
-                        reasons.append(f'🟡 Revenue: {revenue_yoy:.0f}% YoY (no QoQ data)')
+                    marker = '🟢' if revenue_yoy >= 10 else '🟡'
+                    reasons.append(f'{marker} Revenue: {revenue_yoy:.0f}% YoY (no QoQ data)')
             else:
-                revenue_trend_score = 0  # No data = 0 points
                 reasons.append('🔴 Revenue data unavailable')
 
         fundamental_score += revenue_trend_score
@@ -320,7 +323,7 @@ def score_buy_signal(
         # EPS component (15 pts) - Equal importance to revenue
         # Formula: ((eps_yoy + 20) / 80) * 15, capped at 15
         # -20% EPS → 0 pts, 0% → 3.75 pts, +20% → 7.5 pts, +60% → 15 pts (max)
-        if eps_yoy is not None and eps_yoy != 0:
+        if _is_finite_number(eps_yoy) and eps_yoy != 0:
             eps_score = min(15, max(0, ((eps_yoy + 20) / 80.0) * 15))
 
             if eps_yoy >= 50:
