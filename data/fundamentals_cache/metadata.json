@@ -5862,5 +5862,9 @@
   "RPC": {
     "last_updated": "2026-12-07T11:10:31.037156",
     "in_earnings_season": false
+  },
+  "CUBI": {
+    "last_updated": "2026-12-08T00:43:22.075280",
+    "in_earnings_season": false
   }
 }
