@@ -5882,5 +5882,17 @@
   "WSFS": {
     "last_updated": "2026-12-12T04:49:46.174451",
     "in_earnings_season": false
+  },
+  "HSAI": {
+    "last_updated": "2026-12-15T08:59:20.210549",
+    "in_earnings_season": false
+  },
+  "SHEN": {
+    "last_updated": "2026-12-15T09:10:50.588715",
+    "in_earnings_season": false
+  },
+  "SUNB": {
+    "last_updated": "2026-12-15T09:12:21.437204",
+    "in_earnings_season": false
   }
 }
