@@ -1,7 +1,7 @@
 {
-  "scan_date": "2026-12-15",
-  "generated": "2026-12-15 10:46:29",
-  "converted_at": "2026-12-15 10:46 UTC",
+  "scan_date": "2026-12-16",
+  "generated": "2026-12-16 10:46:37",
+  "converted_at": "2026-12-16 10:46 UTC",
   "market_regime": "TRANSITIONAL / Uncertain",
   "breakout_score_max": 125,
   "total_buy_signals": 252,
@@ -989,7 +989,7 @@
         "SMAs rising strongly (50:0.326, 200:0.422)",
         "Revenue: 3Q avg 4.9% QoQ (10.0% → -2.0% → 6.8%)",
         "EPS: +150% YoY (strong earnings)",
-        "Volume heavier on up days (15.1M vs 10.9M, ratio 1.38)"
+        "Volume heavier on up days (15.1M vs 10.9M, ratio 1.39)"
       ]
     },
     {
