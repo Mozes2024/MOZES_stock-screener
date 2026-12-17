@@ -5894,5 +5894,29 @@
   "SUNB": {
     "last_updated": "2026-12-15T09:12:21.437204",
     "in_earnings_season": false
+  },
+  "AIP": {
+    "last_updated": "2026-12-17T10:47:25.479605",
+    "in_earnings_season": false
+  },
+  "ATEX": {
+    "last_updated": "2026-12-17T10:49:00.064376",
+    "in_earnings_season": false
+  },
+  "CRCT": {
+    "last_updated": "2026-12-17T10:53:31.563741",
+    "in_earnings_season": false
+  },
+  "JILL": {
+    "last_updated": "2026-12-17T11:01:29.256657",
+    "in_earnings_season": false
+  },
+  "RMBS": {
+    "last_updated": "2026-12-17T11:10:12.393435",
+    "in_earnings_season": false
+  },
+  "SHAZ": {
+    "last_updated": "2026-12-17T11:11:25.332296",
+    "in_earnings_season": false
   }
 }
