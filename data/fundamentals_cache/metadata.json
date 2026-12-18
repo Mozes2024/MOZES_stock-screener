@@ -5918,5 +5918,41 @@
   "SHAZ": {
     "last_updated": "2026-12-17T11:11:25.332296",
     "in_earnings_season": false
+  },
+  "ACLS": {
+    "last_updated": "2026-12-18T10:46:48.353342",
+    "in_earnings_season": false
+  },
+  "AEIS": {
+    "last_updated": "2026-12-18T10:47:05.531603",
+    "in_earnings_season": false
+  },
+  "BLZE": {
+    "last_updated": "2026-12-18T10:50:33.724126",
+    "in_earnings_season": false
+  },
+  "EME": {
+    "last_updated": "2026-12-18T10:55:55.444352",
+    "in_earnings_season": false
+  },
+  "GENB": {
+    "last_updated": "2026-12-18T10:58:16.334924",
+    "in_earnings_season": false
+  },
+  "LGN": {
+    "last_updated": "2026-12-18T11:02:46.590665",
+    "in_earnings_season": false
+  },
+  "OCC": {
+    "last_updated": "2026-12-18T11:06:39.823189",
+    "in_earnings_season": false
+  },
+  "OFRM": {
+    "last_updated": "2026-12-18T11:06:47.081831",
+    "in_earnings_season": false
+  },
+  "POWI": {
+    "last_updated": "2026-12-18T11:08:37.662081",
+    "in_earnings_season": false
   }
 }
