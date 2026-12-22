@@ -6002,5 +6002,33 @@
   "WCCB": {
     "last_updated": "2026-12-21T11:16:35.846219",
     "in_earnings_season": false
+  },
+  "CIEN": {
+    "last_updated": "2026-12-22T10:52:44.653094",
+    "in_earnings_season": false
+  },
+  "CMRE": {
+    "last_updated": "2026-12-22T10:53:08.662971",
+    "in_earnings_season": false
+  },
+  "ECG": {
+    "last_updated": "2026-12-22T10:55:37.759778",
+    "in_earnings_season": false
+  },
+  "RSI": {
+    "last_updated": "2026-12-22T11:10:41.415572",
+    "in_earnings_season": false
+  },
+  "SPXC": {
+    "last_updated": "2026-12-22T11:12:40.203804",
+    "in_earnings_season": false
+  },
+  "STC": {
+    "last_updated": "2026-12-22T11:12:54.105790",
+    "in_earnings_season": false
+  },
+  "VTOL": {
+    "last_updated": "2026-12-22T11:16:14.188831",
+    "in_earnings_season": false
   }
 }
