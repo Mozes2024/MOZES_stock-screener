@@ -6030,5 +6030,9 @@
   "VTOL": {
     "last_updated": "2026-12-22T11:16:14.188831",
     "in_earnings_season": false
+  },
+  "NHI": {
+    "last_updated": "2026-12-24T11:05:43.976870",
+    "in_earnings_season": false
   }
 }
