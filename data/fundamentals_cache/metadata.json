@@ -6034,5 +6034,29 @@
   "NHI": {
     "last_updated": "2026-12-24T11:05:43.976870",
     "in_earnings_season": false
+  },
+  "ADT": {
+    "last_updated": "2026-12-25T10:47:27.222012",
+    "in_earnings_season": false
+  },
+  "DX": {
+    "last_updated": "2026-12-25T10:55:42.983508",
+    "in_earnings_season": false
+  },
+  "GEL": {
+    "last_updated": "2026-12-25T10:58:38.993667",
+    "in_earnings_season": false
+  },
+  "LBRT": {
+    "last_updated": "2026-12-25T11:02:54.961480",
+    "in_earnings_season": false
+  },
+  "LKQ": {
+    "last_updated": "2026-12-25T11:03:22.673992",
+    "in_earnings_season": false
+  },
+  "NCDL": {
+    "last_updated": "2026-12-25T11:05:49.542910",
+    "in_earnings_season": false
   }
 }
