@@ -1,9 +1,9 @@
 {
-  "scan_date": "2026-12-25",
-  "generated": "2026-12-25 11:17:55",
+  "scan_date": "2026-12-28",
+  "generated": "2026-12-28 11:17:39",
   "market_regime": "TRANSITIONAL / Uncertain",
   "total_analyzed": 1425,
-  "total_processed": 3720,
+  "total_processed": 3719,
   "phase2_pct": 26.2,
   "buy_signals_count": 299,
   "sell_signals_count": 388,
